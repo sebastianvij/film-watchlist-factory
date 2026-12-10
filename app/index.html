@@ -1,1 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Film Watchlist</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="watchlist-app">
+    <header class="page-header">
+      <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+      <h1>Film Watchlist</h1>
+      <p class="intro">Keep track of the films you want to watch.</p>
+    </header>
 
+    <form class="add-form" id="add-form">
+      <label for="movie-title">Movie title</label>
+      <div class="input-row">
+        <input id="movie-title" name="movie-title" type="text" placeholder="e.g. The Grand Budapest Hotel" autocomplete="off">
+        <button type="submit">Add movie</button>
+      </div>
+      <p class="message" id="form-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="list-section" aria-labelledby="list-heading">
+      <div class="list-heading-row">
+        <h2 id="list-heading">Your films</h2>
+        <span class="film-count" id="film-count">0 films</span>
+      </div>
+      <ul class="movie-list" id="movie-list"></ul>
+      <p class="empty-state" id="empty-state">Your watchlist is empty. Add a film to get started.</p>
+    </section>
+  </main>
+</body>
+</html>
