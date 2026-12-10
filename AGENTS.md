@@ -24,6 +24,16 @@ The application uses:
 - Do not push directly to `main`.
 - Include `Closes #N` in the Pull Request description.
 
+### Pull Request creation
+- Use GitHub CLI (`gh`) to create Pull Requests.
+- After committing and pushing the task branch, create the PR using `gh pr create`.
+- Always target the `main` branch.
+- Include a descriptive title and a summary of the implementation and tests.
+- Include `Closes #N` in the PR description.
+- Verify that the PR was created successfully using `gh pr view`.
+- If PR creation fails, report the exact error and do not claim that the PR was created.
+- Never merge the PR. Human review and merging must remain manual.
+
 ## Task execution
 1. Read the relevant GitHub Issue and its approved specification.
 2. Check the existing code before making changes.
