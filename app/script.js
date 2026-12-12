@@ -9,6 +9,7 @@ const filmCount = document.querySelector("#film-count");
 
 let movies = loadMovies();
 
+// Load only valid saved entries; malformed or unavailable local storage starts with an empty list.
 function loadMovies() {
   try {
     const savedMovies = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -22,10 +23,12 @@ function loadMovies() {
   }
 }
 
+// Save the current list so film titles and watched status persist in this browser.
 function saveMovies() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
 }
 
+// Rebuild the list and its empty state and count after each change.
 function renderMovies() {
   movieList.replaceChildren();
   emptyState.hidden = movies.length > 0;
@@ -57,6 +60,7 @@ function renderMovies() {
   });
 }
 
+// Validate new titles before adding them, then save and refresh the visible list.
 addForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const title = titleInput.value.trim();
@@ -85,6 +89,7 @@ addForm.addEventListener("submit", (event) => {
   titleInput.focus();
 });
 
+// Persist checkbox changes and refresh the row styling.
 movieList.addEventListener("change", (event) => {
   if (event.target.matches('input[type="checkbox"]')) {
     const index = Number(event.target.dataset.index);
@@ -94,6 +99,7 @@ movieList.addEventListener("change", (event) => {
   }
 });
 
+// Remove the selected film, then persist and refresh the list.
 movieList.addEventListener("click", (event) => {
   const removeButton = event.target.closest(".remove-button");
   if (!removeButton) return;
