@@ -1,0 +1,329 @@
+{
+  "name": "03 - Track PRs",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c1b26b10-ebf4-48fa-9260-d6aa60d13141",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "repository",
+        "operation": "getPullRequests",
+        "owner": {
+          "__rl": true,
+          "value": "sebastianvij",
+          "mode": "list",
+          "cachedResultName": "sebastianvij",
+          "cachedResultUrl": "https://github.com/sebastianvij"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "film-watchlist-factory",
+          "mode": "list",
+          "cachedResultName": "film-watchlist-factory",
+          "cachedResultUrl": "https://github.com/sebastianvij/film-watchlist-factory"
+        },
+        "returnAll": true,
+        "getRepositoryPullRequestsFilters": {
+          "state": "all"
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1e3f0df8-7742-4594-b4dd-9bdbae2c55bf",
+      "name": "Get all PRs",
+      "webhookId": "8af0006d-3300-42eb-b358-0e3f2b629ffd",
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0b5a910c-bd2b-400f-b192-d5d2ba5fcbdd",
+              "leftValue": "={{ $json.state }}",
+              "rightValue": "open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        -112
+      ],
+      "id": "c6349f89-e9ad-40d4-aa9e-76417e3f301d",
+      "name": "Filter open PRs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || \"\";\n\nconst match = body.match(/(?:closes|fixes|resolves)\\s+#(\\d+)/i);\n\nif (!match) {\n  return [];\n}\n\nreturn [{\n  json: {\n    ...$json,\n    issueNumber: Number(match[1])\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -112
+      ],
+      "id": "38bf0a15-895c-48df-9e4d-5547d4e4b377",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8dab0d80-a74b-4684-8bf0-1253fb66f6cb",
+              "leftValue": "={{ $json.merged_at }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        96
+      ],
+      "id": "a5c57dc0-4a67-49d0-abee-4207d8e6f048",
+      "name": "Filter closed PRs"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body || \"\";\n\nconst match = body.match(/(?:closes|fixes|resolves)\\s+#(\\d+)/i);\n\nif (!match) {\n  return [];\n}\n\nreturn [{\n  json: {\n    ...$json,\n    issueNumber: Number(match[1])\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        96
+      ],
+      "id": "75082e28-fb6b-471d-924a-c6addd7028c5",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "sebastianvij",
+          "mode": "list",
+          "cachedResultName": "sebastianvij",
+          "cachedResultUrl": "https://github.com/sebastianvij"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "film-watchlist-factory",
+          "mode": "list",
+          "cachedResultName": "film-watchlist-factory",
+          "cachedResultUrl": "https://github.com/sebastianvij/film-watchlist-factory"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Your QA"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -112
+      ],
+      "id": "78840650-6a0c-4b48-8870-cf663b8c3356",
+      "name": "Set Issue label as Your QA",
+      "webhookId": "6ea41d6c-1e1e-4f6b-8b1b-db26a980053a",
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "sebastianvij",
+          "mode": "list",
+          "cachedResultName": "sebastianvij",
+          "cachedResultUrl": "https://github.com/sebastianvij"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "film-watchlist-factory",
+          "mode": "list",
+          "cachedResultName": "film-watchlist-factory",
+          "cachedResultUrl": "https://github.com/sebastianvij/film-watchlist-factory"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Done"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        96
+      ],
+      "id": "7cc7aee5-ff54-4b41-bbe4-5b8bad049967",
+      "name": "Set Issue label as Done",
+      "webhookId": "40f232df-7924-499d-945e-b9189e51939c",
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get all PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all PRs": {
+      "main": [
+        [
+          {
+            "node": "Filter open PRs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter closed PRs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter open PRs": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Set Issue label as Your QA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter closed PRs": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Set Issue label as Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c24c5d76-8ff3-467d-8dfd-21ff4fa4c0c2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3a84bd6eba18baefa5ae98d326e2e9cca36d10a8f4ab24604a8e34f0487fae38"
+  },
+  "nodeGroups": [],
+  "id": "BFkR57wQo4OliNX7",
+  "tags": []
+}
