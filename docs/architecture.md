@@ -4,70 +4,114 @@ This page describes the Software Factory shown by the repository guidance and th
 
 ```mermaid
 flowchart LR
-    subgraph GH[GitHub]
+    subgraph GitHub[GitHub]
         Issue[(Issue)]
-        SpecComment[Specification and feedback comments]
-        PR[Pull Request]
+        Ready[(Ready for approval)]
+        Approved[(Approved)]
+        Building[(Building)]
         Branch[(Issue branch)]
+        PR[(Pull Request)]
+        QA[(Your QA)]
+        Done[(Done)]
     end
 
-    HumanCreate[/Human creates an issue and applies Ideas/]
-    HumanFeedback[/Human reviews specification and adds feedback/]
-    HumanApprove[/Human approves specification by applying Approved/]
-    HumanInvoke[/Human invokes Codex for the approved task/]
-    HumanReview[/Human reviews and merges the PR/]
-    Codex[Codex coding agent]
-
-    subgraph N8N[n8n scheduled workflows]
-        W1["01 · Specification Management<br/>Every 2 minutes"]
-        W2["02 · Start Task<br/>Every 2 minutes"]
-        W3["03 · Track PRs<br/>Every minute"]
+    subgraph n8n[n8n scheduled workflows]
+        W1([Workflow 01<br/>Specification Management])
+        W2([Workflow 02<br/>Start Task])
+        W3([Workflow 03<br/>Track PRs])
     end
 
-    OpenAI[OpenAI model<br/>gpt-4.1-mini]
-    Refining[Issue label: Refining]
-    Building[Issue label: Building]
-    QA[Issue label: Your QA]
-    Done[Issue label: Done]
+    Create[Create issue and apply Ideas]
+    ReviewSpec[Review specification and apply Approved]
+    Invoke[Manually invoke Codex]
+    Codex[Codex coding session]
+    ReviewPR[Review and merge PR]
 
-    HumanCreate --> Issue
-    Issue -->|Ideas label| W1
-    W1 -->|New issue found; set label| Refining
-    Refining -->|Generate initial specification| OpenAI
-    OpenAI -->|Specification text| W1
-    W1 -->|Post specification comment; set Ready for approval| SpecComment
-    SpecComment --> HumanFeedback
-    HumanFeedback -->|Feedback as an issue comment| Issue
-    Issue -->|Ready for approval issues and comments| W1
-    W1 -->|When new feedback is found; set label| Refining
-    Refining -->|Generate revised specification| OpenAI
-    W1 -->|After revised specification, set Ready for approval| Issue
-
-    HumanApprove -->|Approved label| Issue
-    Issue -->|Find issues labeled Approved| W2
-    W2 -->|Change label| Building
-    Building -->|Manual handoff after status is reviewed| HumanInvoke
-    HumanInvoke --> Codex
-    Codex -->|Work and commit changes| Branch
-    Branch -->|Push branch and open PR| PR
-
-    PR --> HumanReview
-    HumanReview -->|Merge| PR
-    PR -->|Scheduled scan of all PRs| W3
-    W3 -->|Open PR body links issue with closes/fixes/resolves #N| QA
-    W3 -->|Merged PR with matching issue reference| Done
-    QA -.->|Linked issue| Issue
-    Done -.->|Linked issue| Issue
+    Create --> Issue --> W1 --> Ready --> ReviewSpec --> Approved --> W2 --> Building
+    Building --> Invoke --> Codex --> Branch --> PR --> ReviewPR
+    PR --> W3
+    W3 --> QA
+    ReviewPR -->|Merged PR| W3
+    W3 --> Done
 
     classDef automated fill:#e8f1fb,stroke:#2563a6,color:#152b45,stroke-width:1.5px;
     classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
     classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
-    class W1,W2,W3,OpenAI,Refining,Building,QA,Done automated;
-    class HumanCreate,HumanFeedback,HumanApprove,HumanInvoke,HumanReview,Codex manual;
-    class Issue,SpecComment,PR,Branch github;
+    classDef supporting fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:1.5px;
+    class W1,W2,W3 automated;
+    class Create,ReviewSpec,Invoke,Codex,ReviewPR manual;
+    class Issue,Ready,Approved,Building,Branch,PR,QA,Done github;
+    style GitHub fill:#f3f4f6,stroke:#6b7280,color:#374151;
+    style n8n fill:#f3f4f6,stroke:#6b7280,color:#374151;
 ```
 
-**Legend:** Blue nodes are automated workflow or model actions; amber nodes are human actions or the human-invoked coding agent; green nodes are GitHub artifacts and issue labels.
+```mermaid
+flowchart TB
+    Schedule([Every 2 minutes])
+
+    subgraph Initial[New Ideas]
+        FindIdeas([Find issues labeled Ideas]) --> FilterIdeas([Filter Ideas]) --> MarkRefining([Set label to Refining]) --> Refining[(Refining)] --> InitialSpec([Generate initial specification<br/>OpenAI gpt-4.1-mini]) --> PublishSpec([Post specification comment]) --> MarkReady([Set label to Ready for approval]) --> Ready[(Ready for approval)]
+    end
+
+    subgraph Feedback[Specification feedback]
+        FindReady([Find open issues labeled<br/>Ready for approval]) --> FetchComments([Fetch issue comments]) --> DetectFeedback([Detect comments newer<br/>than latest specification]) --> HasFeedback{New feedback?}
+        HasFeedback -->|Yes| MarkRefiningAgain([Set label to Refining]) --> RefiningAgain[(Refining)] --> RevisedSpec([Revise specification<br/>OpenAI gpt-4.1-mini]) --> PublishRevised([Post revised specification]) --> MarkReadyAgain([Set label to Ready for approval]) --> ReadyAgain[(Ready for approval)]
+        HasFeedback -->|No| NoChange[Skip revision]
+    end
+
+    HumanFeedback[Human adds feedback<br/>as an issue comment] --> FetchComments
+    Schedule --> FindIdeas
+    Schedule --> FindReady
+
+    classDef automated fill:#e8f1fb,stroke:#2563a6,color:#152b45,stroke-width:1.5px;
+    classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
+    classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
+    classDef supporting fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:1.5px;
+    class Schedule,FindIdeas,FilterIdeas,MarkRefining,InitialSpec,PublishSpec,MarkReady,FindReady,FetchComments,DetectFeedback,HasFeedback,MarkRefiningAgain,RevisedSpec,PublishRevised,MarkReadyAgain automated;
+    class NoChange supporting;
+    class HumanFeedback manual;
+    class Refining,Ready,RefiningAgain,ReadyAgain github;
+    style Initial fill:#f3f4f6,stroke:#6b7280,color:#374151;
+    style Feedback fill:#f3f4f6,stroke:#6b7280,color:#374151;
+```
+
+```mermaid
+flowchart LR
+    Schedule([Every 2 minutes]) --> FindApproved([Find issues labeled Approved]) --> SetBuilding([Set issue label to Building]) --> Building[(Building)]
+    Building --> Invoke[Human manually invokes Codex]
+    Invoke --> Codex[Codex coding session]
+    Codex --> Branch[(Work on issue branch, commit and push)] --> PR[(Open pull request against main)]
+
+    classDef automated fill:#e8f1fb,stroke:#2563a6,color:#152b45,stroke-width:1.5px;
+    classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
+    classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
+    classDef supporting fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:1.5px;
+    class Schedule,FindApproved,SetBuilding automated;
+    class Invoke,Codex manual;
+    class Building,Branch,PR github;
+```
+
+```mermaid
+flowchart LR
+    Schedule([Every minute]) --> GetPRs([Fetch all pull requests])
+    GetPRs --> IsOpen{PR is open?}
+
+    IsOpen -->|Yes| OpenRef([Extract closes, fixes or resolves #N]) --> OpenLinked{Issue reference found?}
+    OpenLinked -->|Yes| SetQA([Set linked issue label to Your QA]) --> QA[(Your QA)]
+
+    IsOpen -->|No| IsMerged{merged_at is present?}
+    IsMerged -->|Yes| MergedRef([Extract closes, fixes or resolves #N]) --> MergedLinked{Issue reference found?}
+    MergedLinked -->|Yes| SetDone([Set linked issue label to Done]) --> Done[(Done)]
+
+    classDef automated fill:#e8f1fb,stroke:#2563a6,color:#152b45,stroke-width:1.5px;
+    classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
+    classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
+    classDef supporting fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:1.5px;
+    class Schedule,GetPRs,IsOpen,OpenRef,OpenLinked,SetQA,IsMerged,MergedRef,MergedLinked,SetDone automated;
+    class QA,Done github;
+```
+
+**Legend:** Blue nodes are automated actions; amber nodes are manual human actions; green nodes are GitHub resources and artifacts; grey outlines mark supporting process boundaries.
 
 ## Components and process
 
