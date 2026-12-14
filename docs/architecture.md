@@ -25,19 +25,22 @@ flowchart LR
     end
 
     OpenAI[OpenAI model<br/>gpt-4.1-mini]
+    Refining[Issue label: Refining]
     Building[Issue label: Building]
     QA[Issue label: Your QA]
     Done[Issue label: Done]
 
     HumanCreate --> Issue
     Issue -->|Ideas label| W1
-    W1 -->|Generate initial specification| OpenAI
+    W1 -->|New issue found; set label| Refining
+    Refining -->|Generate initial specification| OpenAI
     OpenAI -->|Specification text| W1
     W1 -->|Post specification comment; set Ready for approval| SpecComment
     SpecComment --> HumanFeedback
     HumanFeedback -->|Feedback as an issue comment| Issue
     Issue -->|Ready for approval issues and comments| W1
-    W1 -->|If newer human feedback exists, revise| OpenAI
+    W1 -->|When new feedback is found; set label| Refining
+    Refining -->|Generate revised specification| OpenAI
     W1 -->|After revised specification, set Ready for approval| Issue
 
     HumanApprove -->|Approved label| Issue
@@ -59,7 +62,7 @@ flowchart LR
     classDef automated fill:#e8f1fb,stroke:#2563a6,color:#152b45,stroke-width:1.5px;
     classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
     classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
-    class W1,W2,W3,OpenAI,Building,QA,Done automated;
+    class W1,W2,W3,OpenAI,Refining,Building,QA,Done automated;
     class HumanCreate,HumanFeedback,HumanApprove,HumanInvoke,HumanReview,Codex manual;
     class Issue,SpecComment,PR,Branch github;
 ```
