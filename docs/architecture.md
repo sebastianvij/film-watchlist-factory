@@ -94,12 +94,12 @@ flowchart LR
 ```mermaid
 flowchart LR
     Schedule([Every minute]) --> GetPRs([Fetch all pull requests])
-    GetPRs --> IsOpen{PR is open?}
-
-    IsOpen -->|Yes| OpenRef([Extract closes, fixes or resolves #N]) --> OpenLinked{Issue reference found?}
+    GetPRs --> OpenFilter([Filter open PRs])
+    OpenFilter --> OpenRef([Extract closes, fixes or resolves #N]) --> OpenLinked{Issue reference found?}
     OpenLinked -->|Yes| SetQA([Set linked issue label to Your QA]) --> QA[(Your QA)]
 
-    IsOpen -->|No| IsMerged{merged_at is present?}
+    GetPRs --> ClosedFilter([Filter closed PRs])
+    ClosedFilter --> IsMerged{merged_at is present?}
     IsMerged -->|Yes| MergedRef([Extract closes, fixes or resolves #N]) --> MergedLinked{Issue reference found?}
     MergedLinked -->|Yes| SetDone([Set linked issue label to Done]) --> Done[(Done)]
 
@@ -107,7 +107,7 @@ flowchart LR
     classDef manual fill:#fff1d6,stroke:#a86500,color:#4b3000,stroke-width:1.5px;
     classDef github fill:#edf7ed,stroke:#34834a,color:#163d20,stroke-width:1.5px;
     classDef supporting fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:1.5px;
-    class Schedule,GetPRs,IsOpen,OpenRef,OpenLinked,SetQA,IsMerged,MergedRef,MergedLinked,SetDone automated;
+    class Schedule,GetPRs,OpenFilter,OpenRef,OpenLinked,SetQA,ClosedFilter,IsMerged,MergedRef,MergedLinked,SetDone automated;
     class QA,Done github;
 ```
 
