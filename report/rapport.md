@@ -161,12 +161,14 @@ Løsningen reducerer dermed risikoen for, at fejlbehæftede specifikationer elle
 
 ## 7. Konklusion og fremtidige forbedringer
 
-Projektet har resulteret i en fungerende prototype på en AI-understøttet Software Factory, hvor GitHub, n8n, OpenAI og Codex indgår i en struktureret udviklingsproces. Fabrikken kan hjælpe med at omsætte idéer til specifikationer, håndtere feedback og følge op på implementeringer gennem Pull Requests.
+Projektet har resulteret i en fungerende prototype på en AI-understøttet Software Factory, der kombinerer GitHub, n8n, OpenAI og Codex. Løsningen automatiserer dele af processen fra idé til pull request, herunder generering og revision af specifikationer samt styring af opgavernes status.
 
-Arbejdet har vist, at AI og automatisering kan reducere manuelt arbejde og skabe en mere struktureret proces. Samtidig har projektet vist, at automatisering ikke er ensbetydende med fejlfrihed. Både tekniske problemer med værktøjerne og mangler i AI-genereret kode understreger behovet for menneskelig kontrol.
+Arbejdet har vist, at AI kan hjælpe med både kravspecificering, dokumentation og kodeimplementering. Samtidig har afprøvningen vist, at AI-genererede resultater ikke altid er korrekte eller opfylder de ønskede krav. Menneskelig feedback, godkendelse og gennemgang af kode er derfor fortsat nødvendigt.
 
-Hvis projektet skulle videreudvikles, ville jeg prioritere en mere direkte og stabil integration mellem n8n og Codex, bedre automatisk validering af implementeringer samt mere omfattende tests af den genererede kode. Det ville kunne reducere behovet for manuel indgriben uden at fjerne menneskets ansvar for godkendelse.
+Projektet er udviklet med fokus på Basic A. Codex startes manuelt, og overgangen fra en godkendt opgave til selve kodeimplementeringen er derfor endnu ikke automatiseret. En naturlig videreudvikling vil være at implementere en runner, så n8n kan starte kodningsagenten automatisk som beskrevet i Basic B.
 
-Samlet set har projektet givet praktisk erfaring med at kombinere AI-agenter, workflow-automatisering og softwareudvikling. Det har samtidig vist, at en brugbar Software Factory ikke kun handler om at automatisere flest mulige trin, men om at finde en balance mellem automatisering, kvalitet og menneskelig kontrol.
+Andre mulige forbedringer er automatisk test og validering af kodeændringer, mere stabil integration med Codex og GitHub CLI samt yderligere kontrol af, om implementeringen opfylder specifikationens acceptkriterier.
+
+Samlet set viser projektet, hvordan automatisering og AI kan understøtte en struktureret softwareudviklingsproces. Det viser også, at menneskelig kontrol fortsat spiller en vigtig rolle for at sikre kvaliteten af det endelige resultat.
 
 
