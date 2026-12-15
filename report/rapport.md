@@ -143,17 +143,21 @@ Det betød, at processen fra implementering til pull request ikke var fuldt auto
 Projektet demonstrerer, at det er muligt at automatisere flere dele af softwareudviklingsprocessen ved at kombinere GitHub, n8n og AI. Særligt specifikationsprocessen og den automatiske statusstyring fungerer som en brugbar prototype.
 
 Afprøvningen viser dog også, at AI-genereret arbejde ikke kan betragtes som korrekt alene, fordi det følger den forventede proces. Menneskelig kontrol af både krav og kode er derfor fortsat nødvendig.
+
 ## 6. Sikkerhed og menneskelig kontrol
 
-Et centralt designprincip i Software Factory er, at AI'en ikke skal have fuld kontrol over udviklingsprocessen. Derfor er der indlagt menneskelige godkendelsespunkter mellem de automatiserede trin.
+Et centralt princip i Software Factory er, at AI'en ikke har fuld kontrol over udviklingsprocessen. Menneskelig godkendelse er nødvendig ved de vigtigste beslutningspunkter for at mindske risikoen for fejlagtige krav eller kodeændringer.
 
-I Workflow 01 kan AI'en udarbejde og revidere specifikationer, men det er mennesket, der giver feedback og vurderer, om specifikationen er klar. Først når jeg manuelt ændrer opgavens label til Approved, fortsætter processen til næste trin.
+Kontrollen er fordelt på følgende måder:
 
-Codex arbejder på en seperat feature-branch og opretter en Pull Request mod `main`. Ændringerne skal derefter gennemgås af et menneske, før de merges. AI'en godkender eller merger således ikke sine egne ændringer.
+- **Specifikationsgodkendelse:** AI'en kan generere og revidere specifikationer, men det er et menneske, der gennemgår indholdet og ændrer Issue-label til `Approved`, når opgaven er klar til implementering.
+- **Kodeimplementering:** Codex arbejder på en separat branch og ikke direkte på `main`. Det gør det muligt at gennemgå ændringerne uden at påvirke den færdige kodebase.
+- **Pull request:** Ændringer afleveres gennem en pull request, som skal gennemgås af et menneske. Eventuelle fejl kan rettes, inden ændringerne flettes.
+- **Færdiggørelse:** Det er mennesket, der beslutter, om en pull request skal flettes til `main`. AI'en foretager ikke selv den endelige godkendelse eller sammenfletning.
 
-Denne opdeling reducerer risikoen for, at misforståelser i specifikationer eller fejl i AI-genereret kode automatisk bliver en del af hovedbranchens kodebase. Samtidig sikrer den, at mennesket fortsat har ansvaret for beslutninger om krav, implementering og kvalitet.
+Denne opdeling betyder, at AI'en fungerer som et hjælpemiddel i udviklingsprocessen frem for at træffe alle beslutninger selv. Automatiseringen håndterer gentagne opgaver og statusændringer, mens mennesket bevarer kontrollen over krav, implementering og færdiggørelse.
 
-Løsningen er dermed ikke fuldautomatisk, men anvender automatisering dér, hvor den kan effektivisere arbejdet, samtidig med at vigtige beslutninger forbliver under menneskelig kontrol.
+Løsningen reducerer dermed risikoen for, at fejlbehæftede specifikationer eller kodeændringer automatisk bliver en del af projektets hovedgren. Den menneskelige gennemgang er dog ikke en garanti for, at alle fejl opdages, og det er derfor fortsat vigtigt at kontrollere implementeringen grundigt.
 
 ## 7. Konklusion og fremtidige forbedringer
 
