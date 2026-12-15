@@ -62,7 +62,27 @@ Workflowet undersøger løbende kommentarer på GitHub Issues. Det finder den ny
 
 AI'en fungerer dermed som støtte til kravarbejdet, men har ikke beslutningskompetence. Det er fortsat mennesket, der skal vurdere specifikationen og ændre opgavens label til Approved, når den er klar.
 
-Et konkret eksempel er Issue #7, hvor AI'en genererede en specifikation for en genanvendelig skabelon. Efter menneskelig feedback blev kravene præciseret, blandt andet med hensyn til skabelonens struktur, tone og mulighed for at udelade irrelevante sektioner.
+**Eksempel på AI-genereret output**
+
+Et konkret eksempel er Issue #7, hvor AI'en skulle udarbejde en specifikation for en genanvendelig specifikationsskabelon. Den første genererede specifikation indeholdt blandt andet følgende:
+
+*Objective*
+
+Develop a reusable software specification template that facilitates generating clear, structured, and consistent specifications for new tasks in the Software Factory.
+
+*Functional Requirements*
+- The template must provide predefined sections covering essential aspects of a software specification.
+- It must explicitly advise to identify ambiguities or missing information under Open Questions rather than making assumptions or guesses.
+- It must highlight that approval is always required by a human user.
+
+*Open Questions*
+- Should the template include examples or sample content within each section?
+- Is there a preferred tone or style?
+- Is a single universal template sufficient for different task types?
+
+Efterfølgende besvarede jeg spørgsmålene gennem en GitHub-kommentar. AI'en reviderede derefter specifikationen og fjernede de afklarede spørgsmål. Dette illustrerer, hvordan AI-generering og menneskelig feedback kombineres, inden en opgave er klar til godkendelse.
+
+
 
 De fulde prompts og et eksempel på AI'ens output findes i [ai-specification-prompt.md](../docs/ai-specification-prompt.md).
 
