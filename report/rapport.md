@@ -34,7 +34,7 @@ Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-d
 
 **OpenAI** anvendes i Workflow 01 til at generere og revidere kravspecifikationer. Modellen `gpt-4.1-mini` er valgt til denne opgave, hvor den skal omsætte korte beskrivelser og menneskelig feedback til strukturerede specifikationer. Modellen er dermed afgrænset til kravarbejdet og står ikke for selve kodeimplementeringen. API-forbruget medfører en løbende omkostning, og der blev derfor tilføjet kredit til OpenAI-kontoen for at kunne afprøve workflowet. Det samlede forbrug er ikke blevet målt særskilt i projektet.
 
-**Codex** anvendes som AI-kodningsagent og arbejder med projektets eksisterende repository for at implementere opgaver ud fra de godkendte specifikationer. Codex kan blandt andet ændre filer, arbejde på separate branches og forberede ændringer til gennemgang via pull requests. Det er valgt til selve programmeringsarbejdet, mens OpenAI-modellen i n8n håndterer specifikationerne. En begrænsning er, at Codex skal startes manuelt, da integrationen med n8n ikke er implementeret i Basic A. Der opstod desuden enkelte problemer med Codex' adgang til GitHub CLI, hvilket i nogle tilfælde krævede manuel oprettelse af pull requests.
+**Codex** anvendes som AI-kodningsagent og arbejder med projektets eksisterende repository for at implementere opgaver ud fra de godkendte specifikationer. Codex kan blandt andet ændre filer, arbejde på seperate branches og forberede ændringer til gennemgang via pull requests. Det er valgt til selve programmeringsarbejdet, mens OpenAI-modellen i n8n håndterer specifikationerne. En begrænsning er, at Codex skal startes manuelt, da integrationen med n8n ikke er implementeret i Basic A. Der opstod desuden enkelte problemer med Codex' adgang til GitHub CLI, hvilket i nogle tilfælde krævede manuel oprettelse af pull requests.
 
 ## 3. Specifikationsprocessen og AI-prompt
 
@@ -88,15 +88,15 @@ De fulde prompts og et eksempel på AI'ens output findes i [ai-specification-pro
 
 ## 4. Implementering af Software Factory
 
-Implementeringen er opdelt i tre n8n-workflows, som tilsammen automatiserer opgavernes status og specifikationsproces.
+Projektet er implementeret på Basic A-niveau og består af tre n8n-workflows, som tilsammen automatiserer specifikationsprocessen og opgavernes statusstyring. Selve kodeimplementeringen udføres af Codex, som startes manuelt af udvikleren efter godkendelse af en opgave. Den automatiske igangsættelse af kodningsagenten via en runner, som hører til Basic B, er ikke implementeret i projektet.
 
-Workflow 01 håndterer oprettelse og revision af specifikationer. Workflowet kører periodisk og undersøger GitHub efter nye idéer. Når en ny Issue findes, ændres dens label til `Refining`, hvorefter OpenAI genererer en specifikation, som publiceres som en kommentar. Opgaven får derefter status `Ready for approval`. Workflowet håndterer også efterfølgende menneskelig feedback og kan generere en revideret specifikation.
+Workflow 01 håndterer oprettelse og revision af specifikationer. Workflowet kører periodisk og undersøger GitHub efter nye idéer. Når en ny Issue registreres, ændres dens label til `Refining`, hvorefter OpenAI genererer en specifikation, som publiceres som en kommentar. Opgaven får derefter status `Ready for approval`. Workflowet håndterer også efterfølgende menneskelig feedback og kan generere en revideret specifikation.
 
 Workflow 02 undersøger periodisk efter opgaver med label `Approved`. Når en godkendt opgave findes, ændres dens status til `Building`. Workflowet starter ikke selv Codex eller opretter en branch. Disse handlinger udføres manuelt.
 
-Workflow 03 overvåger pull requests. Når en pull request oprettes, forsøger workflowet at finde den tilhørende Issue ud fra en reference i pull request-beskrivelsen. Den tilhørende Issue får label `Your QA`. Når pull requesten flettes, ændres status til `Done`.
+Workflow 03 overvåger pull requests. Når en pull request oprettes, forsøger workflowet at finde den tilhørende Issue ud fra en reference i pull request-beskrivelsen. Den tilhørende Issue får label `Your QA`. Når pull requesten merges, ændres status til `Done`.
 
-Kodningsarbejdet udføres med Codex på en separat branch. Efter implementeringen oprettes en pull request, som mennesket gennemgår og eventuelt får rettet, inden den flettes til `main`.
+Kodningsarbejdet udføres med Codex på en seperat branch. Efter implementeringen oprettes en pull request, som mennesket gennemgår og eventuelt får rettet, inden den flettes til `main`.
 
 ## 5. Evaluering og resultater
 
@@ -104,7 +104,7 @@ Kodningsarbejdet udføres med Codex på en separat branch. Efter implementeringe
 
 Software Factory er blevet afprøvet gennem flere konkrete GitHub Issues, som er behandlet via den udviklede proces. I alt blev mindst seks opgaver gennemført med tilhørende pull requests. Opgaverne omfattede både udvikling af applikationen og forbedringer af selve Software Factory-systemet.
 
-Et centralt eksempel er Issue #3, hvor der blev udviklet en grundlæggende Film Watchlist. Opgaven omfattede mulighed for at tilføje og fjerne film, markere film som set og gemme listen i localStorage. Codex implementerede funktionaliteten på en separat branch, og ændringerne blev afleveret gennem PR #4, som blev flettet ind i `main`.
+Et centralt eksempel er Issue #3, hvor der blev udviklet en grundlæggende Film Watchlist. Opgaven omfattede mulighed for at tilføje og fjerne film, markere film som set og gemme listen i localStorage. Codex implementerede funktionaliteten på en seperat branch, og ændringerne blev afleveret gennem PR #4, som blev flettet ind i `main`.
 
 Flere efterfølgende opgaver blev brugt til at forbedre og dokumentere fabrikken. Issue #7 resulterede i en genanvendelig specifikationsskabelon, Issue #9 dokumenterede de anvendte AI-prompts, og Issue #11 samt Issue #13 førte til en mere komplet og overskuelig arkitekturdokumentation. Disse opgaver demonstrerede, at fabrikken også kunne anvendes til dokumentationsarbejde og ikke kun udvikling af applikationsfunktioner.
 
@@ -142,7 +142,7 @@ Et centralt designprincip i Software Factory er, at AI'en ikke skal have fuld ko
 
 I Workflow 01 kan AI'en udarbejde og revidere specifikationer, men det er mennesket, der giver feedback og vurderer, om specifikationen er klar. Først når jeg manuelt ændrer opgavens label til Approved, fortsætter processen til næste trin.
 
-Codex arbejder på en separat feature-branch og opretter en Pull Request mod `main`. Ændringerne skal derefter gennemgås af et menneske, før de merges. AI'en godkender eller merger således ikke sine egne ændringer.
+Codex arbejder på en seperat feature-branch og opretter en Pull Request mod `main`. Ændringerne skal derefter gennemgås af et menneske, før de merges. AI'en godkender eller merger således ikke sine egne ændringer.
 
 Denne opdeling reducerer risikoen for, at misforståelser i specifikationer eller fejl i AI-genereret kode automatisk bliver en del af hovedbranchens kodebase. Samtidig sikrer den, at mennesket fortsat har ansvaret for beslutninger om krav, implementering og kvalitet.
 
