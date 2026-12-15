@@ -231,7 +231,7 @@ ${task.idea || '(none)'}
 - Do not edit .github/ or the runner/ folder, and do not change existing tests to make them pass.
 - Write tests for the new behaviour where practical (for example Node's built-in test runner: node --test) and run them. Tell me in the summary which tests exist and how to run them.
 - If the specification is unclear or information is missing, ask instead of guessing.
-- Commit your work on this branch when you are done (a clean commit message that mentions #${task.issue_number}).
+- Do NOT run git add, git commit or any other git command that writes. The .git folder is read-only for you, and the runner commits your changes for you when you are done.
 
 ## How to finish
 End your final message with exactly ONE of these blocks, with RESULT on its own line:

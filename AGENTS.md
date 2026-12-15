@@ -18,21 +18,13 @@ The application uses:
 - Do not invent requirements.
 
 ## Git workflow
+### When started by the factory runner
+If the task prompt says you are running under the factory runner, do NOT commit, push or create a pull request, and do not use `gh`. The runner commits and pushes your changes and n8n opens the pull request. Implement and test the task, then finish with the RESULT block the prompt asks for. The steps below apply only to manual sessions.
 - Never implement tasks directly on the `main` branch.
 - Create a separate branch for each task using the naming convention `issue-N`, where N is the GitHub Issue number.
 - Do not merge Pull Requests.
 - Do not push directly to `main`.
 - Include `Closes #N` in the Pull Request description.
-
-### Pull Request creation
-- Use GitHub CLI (`gh`) to create Pull Requests.
-- After committing and pushing the task branch, create the PR using `gh pr create`.
-- Always target the `main` branch.
-- Include a descriptive title and a summary of the implementation and tests.
-- Include `Closes #N` in the PR description.
-- Verify that the PR was created successfully using `gh pr view`.
-- If PR creation fails, report the exact error and do not claim that the PR was created.
-- Never merge the PR. Human review and merging must remain manual.
 
 ## Task execution
 1. Read the relevant GitHub Issue and its approved specification.
