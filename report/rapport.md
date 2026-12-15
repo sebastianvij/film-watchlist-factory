@@ -30,11 +30,11 @@ Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-d
 
 **GitHub** fungerer som projektets centrale platform for opgavestyring og versionskontrol. GitHub Issues bruges til at repræsentere opgaver, mens labels anvendes til at holde styr på opgavernes tilstand. Branches og pull requests sikrer, at kodeændringer kan gennemgås, inden de flettes ind i hovedbranchen.
 
-**n8n** anvendes til at automatisere processerne omkring opgaverne. Platformen gør det muligt at forbinde GitHub med AI-funktionalitet og definere arbejdsgange uden at skulle implementere al integrationslogik fra bunden.
+**n8n** anvendes til at automatisere processerne omkring opgaverne. Platformen forbinder GitHub med OpenAI og gør det muligt at automatisere specifikationsprocessen uden at skulle implementere al integrationslogik fra bunden.
 
-**OpenAI** anvendes i Workflow 01 til at generere og revidere kravspecifikationer. Modellen, der anvendes i workflowet, er `gpt-4.1-mini`. Den modtager opgavebeskrivelsen og eventuel menneskelig feedback og returnerer en struktureret specifikation.
+**OpenAI** anvendes i Workflow 01 til at generere og revidere kravspecifikationer. Modellen `gpt-4.1-mini` er valgt til denne opgave, hvor den skal omsætte korte beskrivelser og menneskelig feedback til strukturerede specifikationer. Modellen er dermed afgrænset til kravarbejdet og står ikke for selve kodeimplementeringen. API-forbruget medfører en løbende omkostning, og der blev derfor tilføjet kredit til OpenAI-kontoen for at kunne afprøve workflowet. Det samlede forbrug er ikke blevet målt særskilt i projektet.
 
-**Codex** anvendes som AI-kodningsagent. Den arbejder med projektets eksisterende kode og den godkendte specifikation for at implementere ændringer. Codex er valgt til at understøtte selve programmeringsarbejdet, men startes manuelt og er derfor ikke en automatisk del af n8n-workflows.
+**Codex** anvendes som AI-kodningsagent og arbejder med projektets eksisterende repository for at implementere opgaver ud fra de godkendte specifikationer. Codex kan blandt andet ændre filer, arbejde på separate branches og forberede ændringer til gennemgang via pull requests. Det er valgt til selve programmeringsarbejdet, mens OpenAI-modellen i n8n håndterer specifikationerne. En begrænsning er, at Codex skal startes manuelt, da integrationen med n8n ikke er implementeret i Basic A. Der opstod desuden enkelte problemer med Codex' adgang til GitHub CLI, hvilket i nogle tilfælde krævede manuel oprettelse af pull requests.
 
 ## 3. Specifikationsprocessen og AI-prompt
 
