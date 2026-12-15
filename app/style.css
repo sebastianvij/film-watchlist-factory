@@ -161,6 +161,31 @@ button {
   overflow-wrap: anywhere;
 }
 
+.star-rating {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.rating-star {
+  min-width: 27px;
+  padding: 2px;
+  background: transparent;
+  color: #aeb5c2;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.rating-star.selected {
+  color: #d99a16;
+}
+
+.rating-star:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #5967c9;
+  outline-offset: 1px;
+}
+
 .movie-item.watched .movie-title {
   color: #7c8493;
   text-decoration: line-through;

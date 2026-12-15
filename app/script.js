@@ -17,7 +17,7 @@ function loadMovies() {
 
     return savedMovies.filter(
       (movie) => movie && typeof movie.title === "string" && typeof movie.watched === "boolean"
-    );
+    ).map((movie) => ({ ...movie, rating: normalizeRating(movie.rating) }));
   } catch {
     return [];
   }
@@ -48,6 +48,24 @@ function renderMovies() {
     title.className = "movie-title";
     title.textContent = movie.title;
 
+    const rating = document.createElement("div");
+    rating.className = "star-rating";
+    rating.setAttribute("role", "group");
+    rating.setAttribute("aria-label", `Rating for ${movie.title}`);
+
+    getStarState(movie.rating).forEach((isFilled, starIndex) => {
+      const value = starIndex + 1;
+      const star = document.createElement("button");
+      star.type = "button";
+      star.className = `rating-star${isFilled ? " selected" : ""}`;
+      star.dataset.index = index;
+      star.dataset.rating = value;
+      star.textContent = isFilled ? "★" : "☆";
+      star.setAttribute("aria-label", `Rate ${movie.title} ${value} ${value === 1 ? "star" : "stars"}`);
+      star.setAttribute("aria-pressed", String(movie.rating === value));
+      rating.append(star);
+    });
+
     const removeButton = document.createElement("button");
     removeButton.type = "button";
     removeButton.className = "remove-button";
@@ -55,7 +73,7 @@ function renderMovies() {
     removeButton.textContent = "Remove";
     removeButton.setAttribute("aria-label", `Remove ${movie.title}`);
 
-    item.append(checkbox, title, removeButton);
+    item.append(checkbox, title, rating, removeButton);
     movieList.append(item);
   });
 }
@@ -81,7 +99,7 @@ addForm.addEventListener("submit", (event) => {
     return;
   }
 
-  movies.push({ title, watched: false });
+  movies.push({ title, watched: false, rating: null });
   saveMovies();
   renderMovies();
   titleInput.value = "";
@@ -101,6 +119,15 @@ movieList.addEventListener("change", (event) => {
 
 // Remove the selected film, then persist and refresh the list.
 movieList.addEventListener("click", (event) => {
+  const star = event.target.closest(".rating-star");
+  if (star) {
+    const index = Number(star.dataset.index);
+    movies[index].rating = Number(star.dataset.rating);
+    saveMovies();
+    renderMovies();
+    return;
+  }
+
   const removeButton = event.target.closest(".remove-button");
   if (!removeButton) return;
 
