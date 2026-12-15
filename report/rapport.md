@@ -35,3 +35,46 @@ Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-d
 **OpenAI** anvendes i Workflow 01 til at generere og revidere kravspecifikationer. Modellen, der anvendes i workflowet, er `gpt-4.1-mini`. Den modtager opgavebeskrivelsen og eventuel menneskelig feedback og returnerer en struktureret specifikation.
 
 **Codex** anvendes som AI-kodningsagent. Den arbejder med projektets eksisterende kode og den godkendte specifikation for at implementere ændringer. Codex er valgt til at understøtte selve programmeringsarbejdet, men startes manuelt og er derfor ikke en automatisk del af n8n-workflows.
+
+## 3. Specifikationsprocessen og AI-prompt
+
+### 3.1 Specifikationsskabelon
+
+En central del af Software Factory er en genanvendelig specifikationsskabelon, som er dokumenteret i [specification-template.md](docs/specification-template.md). Formålet er at sikre, at opgaver bliver beskrevet ensartet og tilstrækkeligt detaljeret, inden de sendes videre til implementering.
+
+Skabelonen består af syv sektioner: Objective, User Story, Functional Requirements, Acceptance Criteria, Technical Constraints, Assumptions og Open Questions. Sektionerne hjælper med at beskrive opgavens formål, konkrete funktioner, testbare krav og eventuelle tekniske begrænsninger.
+
+Et vigtigt designvalg er, at AI'en skal stille spørgsmål frem for at gætte, hvis information mangler. Skabelonen kan desuden tilpasses forskellige opgavetyper, eksempelvis nye funktioner, fejlrettelser og dokumentation. Irrelevante sektioner kan udelades.
+
+### 3.2 AI-promptens opbygning
+
+Workflow 01 anvender to seperate OpenAI-kald med modellen `gpt-4.1-mini`.
+
+Det første kald omdanner en ny GitHub Issue til en struktureret specifikation. Systemprompten definerer AI'ens rolle som kravanalytiker og fastlægger projektets teknologiske rammer: HTML, CSS, vanilla JavaScript og localStorage uden backend eller database. Den instruerer desuden modellen i ikke at opfinde krav, skrive kode eller godkende opgaver.
+
+Det andet kald anvendes, når et menneske har givet feedback på en eksisterende specifikation. Her er et centralt designvalg, at den eksisterende specifikation betragtes som udgangspunktet. AI'en skal kun foretage ændringer, der følger af den konkrete feedback, og bevare alle øvrige krav. Hvis feedbacken er uklar, skal spørgsmålet fortsat stå under Open Questions.
+
+Begge kald returnerer den samme faste struktur. Det gør specifikationerne lettere at gennemgå og giver en mere ensartet proces.
+
+### 3.3 Feedback og menneskelig kontrol
+
+Workflowet undersøger løbende kommentarer på GitHub Issues. Det finder den nyeste AI-genererede specifikation og identificerer efterfølgende kommentarer som mulig menneskelig feedback. Hvis der findes ny feedback, sendes både den eksisterende specifikation og kommentarerne til AI'en, som genererer en revideret version.
+
+AI'en fungerer dermed som støtte til kravarbejdet, men har ikke beslutningskompetence. Det er fortsat mennesket, der skal vurdere specifikationen og ændre opgavens label til Approved, når den er klar.
+
+Et konkret eksempel er Issue #7, hvor AI'en genererede en specifikation for en genanvendelig skabelon. Efter menneskelig feedback blev kravene præciseret, blandt andet med hensyn til skabelonens struktur, tone og mulighed for at udelade irrelevante sektioner.
+
+De fulde prompts og et eksempel på AI'ens output findes i [ai-specification-prompt.md](docs/ai-specification-prompt.md).
+
+## 4. Implementering af Software Factory
+
+Implementeringen er opdelt i tre n8n-workflows, som tilsammen automatiserer opgavernes status og specifikationsproces.
+
+Workflow 01 håndterer oprettelse og revision af specifikationer. Workflowet kører periodisk og undersøger GitHub efter nye idéer. Når en ny Issue findes, ændres dens label til `Refining`, hvorefter OpenAI genererer en specifikation, som publiceres som en kommentar. Opgaven får derefter status `Ready for approval`. Workflowet håndterer også efterfølgende menneskelig feedback og kan generere en revideret specifikation.
+
+Workflow 02 undersøger periodisk efter opgaver med label `Approved`. Når en godkendt opgave findes, ændres dens status til `Building`. Workflowet starter ikke selv Codex eller opretter en branch. Disse handlinger udføres manuelt.
+
+Workflow 03 overvåger pull requests. Når en pull request oprettes, forsøger workflowet at finde den tilhørende Issue ud fra en reference i pull request-beskrivelsen. Den tilhørende Issue får label `Your QA`. Når pull requesten flettes, ændres status til `Done`.
+
+Kodningsarbejdet udføres med Codex på en separat branch. Efter implementeringen oprettes en pull request, som mennesket gennemgår og eventuelt får rettet, inden den flettes til `main`.
+
