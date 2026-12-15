@@ -78,3 +78,52 @@ Workflow 03 overvåger pull requests. Når en pull request oprettes, forsøger w
 
 Kodningsarbejdet udføres med Codex på en separat branch. Efter implementeringen oprettes en pull request, som mennesket gennemgår og eventuelt får rettet, inden den flettes til `main`.
 
+## 5. Evaluering og resultater
+
+### 5.1 Afprøvning af Software Factory
+
+Software Factory er blevet afprøvet gennem flere konkrete GitHub Issues, som er behandlet via den udviklede proces. I alt blev mindst seks opgaver gennemført med tilhørende pull requests. Opgaverne omfattede både udvikling af applikationen og forbedringer af selve Software Factory-systemet.
+
+Et centralt eksempel er Issue #3, hvor der blev udviklet en grundlæggende Film Watchlist. Opgaven omfattede mulighed for at tilføje og fjerne film, markere film som set og gemme listen i localStorage. Codex implementerede funktionaliteten på en separat branch, og ændringerne blev afleveret gennem PR #4, som blev flettet ind i `main`.
+
+Flere efterfølgende opgaver blev brugt til at forbedre og dokumentere fabrikken. Issue #7 resulterede i en genanvendelig specifikationsskabelon, Issue #9 dokumenterede de anvendte AI-prompts, og Issue #11 samt Issue #13 førte til en mere komplet og overskuelig arkitekturdokumentation. Disse opgaver demonstrerede, at fabrikken også kunne anvendes til dokumentationsarbejde og ikke kun udvikling af applikationsfunktioner.
+
+### 5.2 Hvad fungerede godt?
+
+En væsentlig styrke ved løsningen er den strukturerede proces fra idé til pull request. GitHub Issues og labels giver et tydeligt overblik over opgavernes status, mens n8n reducerer behovet for manuelt at opdatere status mellem de forskellige trin.
+
+AI-genereringen af specifikationer gør det hurtigere at omsætte en kort idé til konkrete krav og acceptkriterier. Muligheden for at give feedback og få specifikationen revideret er særlig nyttig, fordi kravene kan afklares, inden implementeringen begynder.
+
+En anden styrke er kombinationen af automatisering og menneskelig kontrol. AI'en kan hjælpe med at formulere krav og skrive kode, mens mennesket stadig bestemmer, hvornår en specifikation er klar, og om en pull request skal flettes.
+
+### 5.3 Begrænsninger og fejl
+
+Afprøvningen viste også, at en gennemført workflow-proces ikke nødvendigvis garanterer et korrekt resultat.
+
+Et tidligt eksempel var Issue #1, som handlede om at tilføje en vurderingsfunktion til filmene. Opgaven blev behandlet gennem fabrikken, og PR #2 blev flettet, men den faktiske implementering opfyldte ikke featurekravet. Pull requesten tilføjede kun en enkelt linje i en ny fil og implementerede ikke vurderingsfunktionen.
+
+Dette viste, at det ikke er tilstrækkeligt, at en AI-agent kan oprette en pull request, eller at en Issue automatisk bliver markeret som færdig. Resultatet skal stadig kontrolleres mod den oprindelige specifikation og dens acceptkriterier.
+
+En anden begrænsning er, at Codex ikke startes automatisk af n8n. Overgangen fra Building til selve kodningsarbejdet kræver derfor en manuel handling. Det gør løsningen mindre automatiseret, men betyder samtidig, at udvikleren har mulighed for at kontrollere opgaven, inden kodningsagenten går i gang.
+
+Under udviklingen opstod der enkelte gange problemer med Codex' adgang til GitHub CLI (`gh`). Codex kunne godt implementere ændringerne, committe dem og pushe en branch til GitHub, men kunne ikke altid oprette selve Pull Requesten. I disse tilfælde måtte jeg manuelt oprette PR'en via PowerShell med GitHub CLI.
+
+Det betød, at processen fra implementering til Pull Request ikke var fuldt automatiseret. Det var dog muligt at fortsætte arbejdet uden at ændre selve arkitekturen eller workflowene. Erfaringen viser, at integrationen mellem udviklingsværktøjer kan være en praktisk begrænsning, selvom den overordnede proces fungerer.
+
+### 5.4 Samlet vurdering
+
+Projektet demonstrerer, at det er muligt at automatisere flere dele af softwareudviklingsprocessen ved at kombinere GitHub, n8n og AI. Særligt specifikationsprocessen og den automatiske statusstyring fungerer som en brugbar prototype.
+
+Afprøvningen viser dog også, at AI-genereret arbejde ikke kan betragtes som korrekt alene, fordi det følger den forventede proces. Menneskelig kontrol af både krav og kode er derfor fortsat nødvendig.
+
+## 6. Sikkerhed og menneskelig kontrol
+
+Et centralt designprincip i Software Factory er, at AI'en ikke skal have fuld kontrol over udviklingsprocessen. Derfor er der indlagt menneskelige godkendelsespunkter mellem de automatiserede trin.
+
+I Workflow 01 kan AI'en udarbejde og revidere specifikationer, men det er mennesket, der giver feedback og vurderer, om specifikationen er klar. Først når jeg manuelt ændrer opgavens label til Approved, fortsætter processen til næste trin.
+
+Codex arbejder på en separat feature-branch og opretter en Pull Request mod `main`. Ændringerne skal derefter gennemgås af et menneske, før de merges. AI'en godkender eller merger således ikke sine egne ændringer.
+
+Denne opdeling reducerer risikoen for, at misforståelser i specifikationer eller fejl i AI-genereret kode automatisk bliver en del af hovedbranchens kodebase. Samtidig sikrer den, at mennesket fortsat har ansvaret for beslutninger om krav, implementering og kvalitet.
+
+Løsningen er dermed ikke fuldautomatisk, men anvender automatisering dér, hvor den kan effektivisere arbejdet, samtidig med at vigtige beslutninger forbliver under menneskelig kontrol.
