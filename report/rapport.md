@@ -24,7 +24,7 @@ Processen begynder med, at en idé oprettes som en GitHub Issue. Herefter udarbe
 
 Når opgaven er markeret som `Building`, overtager en AI-kodningsagent implementeringen af opgaven. Denne del af processen er ikke direkte integreret med n8n: Codex skal startes manuelt af udvikleren i udviklingsmiljøet. Codex arbejder på en seperat Git-branch og opretter en pull request mod `main`, som efterfølgende skal gennemgås og godkendes at et menneske.
 
-Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-diagrammer i projektets [arkitekturdokumentation](docs/architecture.md).
+Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-diagrammer i projektets [arkitekturdokumentation](../docs/architecture.md).
 
 ### 2.2 Teknologivalg
 
@@ -40,7 +40,7 @@ Den overordnede arkitektur og de enkelte workflows er dokumenteret med Mermaid-d
 
 ### 3.1 Specifikationsskabelon
 
-En central del af Software Factory er en genanvendelig specifikationsskabelon, som er dokumenteret i [specification-template.md](docs/specification-template.md). Formålet er at sikre, at opgaver bliver beskrevet ensartet og tilstrækkeligt detaljeret, inden de sendes videre til implementering.
+En central del af Software Factory er en genanvendelig specifikationsskabelon, som er dokumenteret i [specification-template.md](../docs/specification-template.md). Formålet er at sikre, at opgaver bliver beskrevet ensartet og tilstrækkeligt detaljeret, inden de sendes videre til implementering.
 
 Skabelonen består af syv sektioner: Objective, User Story, Functional Requirements, Acceptance Criteria, Technical Constraints, Assumptions og Open Questions. Sektionerne hjælper med at beskrive opgavens formål, konkrete funktioner, testbare krav og eventuelle tekniske begrænsninger.
 
@@ -64,7 +64,7 @@ AI'en fungerer dermed som støtte til kravarbejdet, men har ikke beslutningskomp
 
 Et konkret eksempel er Issue #7, hvor AI'en genererede en specifikation for en genanvendelig skabelon. Efter menneskelig feedback blev kravene præciseret, blandt andet med hensyn til skabelonens struktur, tone og mulighed for at udelade irrelevante sektioner.
 
-De fulde prompts og et eksempel på AI'ens output findes i [ai-specification-prompt.md](docs/ai-specification-prompt.md).
+De fulde prompts og et eksempel på AI'ens output findes i [ai-specification-prompt.md](../docs/ai-specification-prompt.md).
 
 ## 4. Implementering af Software Factory
 
