@@ -127,3 +127,15 @@ Codex arbejder på en separat feature-branch og opretter en Pull Request mod `ma
 Denne opdeling reducerer risikoen for, at misforståelser i specifikationer eller fejl i AI-genereret kode automatisk bliver en del af hovedbranchens kodebase. Samtidig sikrer den, at mennesket fortsat har ansvaret for beslutninger om krav, implementering og kvalitet.
 
 Løsningen er dermed ikke fuldautomatisk, men anvender automatisering dér, hvor den kan effektivisere arbejdet, samtidig med at vigtige beslutninger forbliver under menneskelig kontrol.
+
+## 7. Konklusion og fremtidige forbedringer
+
+Projektet har resulteret i en fungerende prototype på en AI-understøttet Software Factory, hvor GitHub, n8n, OpenAI og Codex indgår i en struktureret udviklingsproces. Fabrikken kan hjælpe med at omsætte idéer til specifikationer, håndtere feedback og følge op på implementeringer gennem Pull Requests.
+
+Arbejdet har vist, at AI og automatisering kan reducere manuelt arbejde og skabe en mere struktureret proces. Samtidig har projektet vist, at automatisering ikke er ensbetydende med fejlfrihed. Både tekniske problemer med værktøjerne og mangler i AI-genereret kode understreger behovet for menneskelig kontrol.
+
+Hvis projektet skulle videreudvikles, ville jeg prioritere en mere direkte og stabil integration mellem n8n og Codex, bedre automatisk validering af implementeringer samt mere omfattende tests af den genererede kode. Det ville kunne reducere behovet for manuel indgriben uden at fjerne menneskets ansvar for godkendelse.
+
+Samlet set har projektet givet praktisk erfaring med at kombinere AI-agenter, workflow-automatisering og softwareudvikling. Det har samtidig vist, at en brugbar Software Factory ikke kun handler om at automatisere flest mulige trin, men om at finde en balance mellem automatisering, kvalitet og menneskelig kontrol.
+
+
