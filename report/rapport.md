@@ -102,11 +102,19 @@ Kodningsarbejdet udføres med Codex på en seperat branch. Efter implementeringe
 
 ### 5.1 Afprøvning af Software Factory
 
-Software Factory er blevet afprøvet gennem flere konkrete GitHub Issues, som er behandlet via den udviklede proces. I alt blev mindst seks opgaver gennemført med tilhørende pull requests. Opgaverne omfattede både udvikling af applikationen og forbedringer af selve Software Factory-systemet.
+Software Factory er blevet afprøvet gennem seks konkrete GitHub Issues, som er behandlet via den udviklede proces. Opgaverne omfattede både udvikling af applikationen og forbedringer af selve Software Factory-systemet.
 
-Et centralt eksempel er Issue #3, hvor der blev udviklet en grundlæggende Film Watchlist. Opgaven omfattede mulighed for at tilføje og fjerne film, markere film som set og gemme listen i localStorage. Codex implementerede funktionaliteten på en seperat branch, og ændringerne blev afleveret gennem PR #4, som blev flettet ind i `main`.
+Et centralt eksempel er Issue #3, hvor der blev udviklet en grundlæggende Film Watchlist. Opgaven omfattede mulighed for at tilføje og fjerne film, markere film som set og gemme listen i `localStorage`. Codex implementerede funktionaliteten på en separat branch, og ændringerne blev afleveret gennem PR #4, som blev flettet ind i `main`.
 
-Flere efterfølgende opgaver blev brugt til at forbedre og dokumentere fabrikken. Issue #7 resulterede i en genanvendelig specifikationsskabelon, Issue #9 dokumenterede de anvendte AI-prompts, og Issue #11 samt Issue #13 førte til en mere komplet og overskuelig arkitekturdokumentation. Disse opgaver demonstrerede, at fabrikken også kunne anvendes til dokumentationsarbejde og ikke kun udvikling af applikationsfunktioner.
+De øvrige opgaver blev brugt til at forbedre og dokumentere fabrikken:
+
+- Issue #5 → PR #6: Projektdokumentation.
+- Issue #7 → PR #8: Genanvendelig specifikationsskabelon.
+- Issue #9 → PR #10: Dokumentation af AI-prompts.
+- Issue #11 → PR #12: Arkitekturdokumentation og diagrammer.
+- Issue #13 → PR #14: Forbedring af arkitekturdiagrammernes overskuelighed.
+
+Disse opgaver demonstrerede, at fabrikken kunne anvendes til både udviklingsopgaver og dokumentationsarbejde.
 
 ### 5.2 Hvad fungerede godt?
 
@@ -124,18 +132,17 @@ Et tidligt eksempel var Issue #1, som handlede om at tilføje en vurderingsfunkt
 
 Dette viste, at det ikke er tilstrækkeligt, at en AI-agent kan oprette en pull request, eller at en Issue automatisk bliver markeret som færdig. Resultatet skal stadig kontrolleres mod den oprindelige specifikation og dens acceptkriterier.
 
-En anden begrænsning er, at Codex ikke startes automatisk af n8n. Overgangen fra Building til selve kodningsarbejdet kræver derfor en manuel handling. Det gør løsningen mindre automatiseret, men betyder samtidig, at udvikleren har mulighed for at kontrollere opgaven, inden kodningsagenten går i gang.
+En anden begrænsning er, at Codex ikke startes automatisk af n8n. Overgangen fra `Building` til selve kodningsarbejdet kræver derfor en manuel handling. Det gør løsningen mindre automatiseret, men betyder samtidig, at udvikleren har mulighed for at kontrollere opgaven, inden kodningsagenten går i gang.
 
-Under udviklingen opstod der enkelte gange problemer med Codex' adgang til GitHub CLI (`gh`). Codex kunne godt implementere ændringerne, committe dem og pushe en branch til GitHub, men kunne ikke altid oprette selve Pull Requesten. I disse tilfælde måtte jeg manuelt oprette PR'en via PowerShell med GitHub CLI.
+Under udviklingen opstod der enkelte gange problemer med Codex' adgang til GitHub CLI (`gh`). Codex kunne godt implementere ændringerne, committe dem og pushe en branch til GitHub, men kunne ikke altid oprette selve pull requesten. I disse tilfælde måtte jeg manuelt oprette PR'en via PowerShell med GitHub CLI.
 
-Det betød, at processen fra implementering til Pull Request ikke var fuldt automatiseret. Det var dog muligt at fortsætte arbejdet uden at ændre selve arkitekturen eller workflowene. Erfaringen viser, at integrationen mellem udviklingsværktøjer kan være en praktisk begrænsning, selvom den overordnede proces fungerer.
+Det betød, at processen fra implementering til pull request ikke var fuldt automatiseret. Det var dog muligt at fortsætte arbejdet uden at ændre selve arkitekturen eller workflowene. Erfaringen viser, at integrationen mellem udviklingsværktøjer kan være en praktisk begrænsning, selvom den overordnede proces fungerer.
 
 ### 5.4 Samlet vurdering
 
 Projektet demonstrerer, at det er muligt at automatisere flere dele af softwareudviklingsprocessen ved at kombinere GitHub, n8n og AI. Særligt specifikationsprocessen og den automatiske statusstyring fungerer som en brugbar prototype.
 
 Afprøvningen viser dog også, at AI-genereret arbejde ikke kan betragtes som korrekt alene, fordi det følger den forventede proces. Menneskelig kontrol af både krav og kode er derfor fortsat nødvendig.
-
 ## 6. Sikkerhed og menneskelig kontrol
 
 Et centralt designprincip i Software Factory er, at AI'en ikke skal have fuld kontrol over udviklingsprocessen. Derfor er der indlagt menneskelige godkendelsespunkter mellem de automatiserede trin.
