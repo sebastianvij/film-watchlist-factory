@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="rating.js" defer></script>
   <script src="filter.js" defer></script>
+  <script src="sort.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -37,6 +38,13 @@
           <option value="all">All</option>
           <option value="watched">Watched</option>
           <option value="not-watched">Not Watched</option>
+        </select>
+      </div>
+      <div class="filter-control">
+        <label for="film-sort">Sort films</label>
+        <select id="film-sort" name="film-sort">
+          <option value="default">Default order</option>
+          <option value="title-asc">Title (A–Z)</option>
         </select>
       </div>
       <ul class="movie-list" id="movie-list"></ul>
