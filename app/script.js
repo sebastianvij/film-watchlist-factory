@@ -7,9 +7,11 @@ const movieList = document.querySelector("#movie-list");
 const emptyState = document.querySelector("#empty-state");
 const filmCount = document.querySelector("#film-count");
 const watchFilter = document.querySelector("#watch-filter");
+const filmSort = document.querySelector("#film-sort");
 
 let movies = loadMovies();
 let currentFilter = "all";
+let currentSort = "default";
 
 // Load only valid saved entries; malformed or unavailable local storage starts with an empty list.
 function loadMovies() {
@@ -33,7 +35,7 @@ function saveMovies() {
 // Rebuild the list and its empty state and count after each change.
 function renderMovies() {
   movieList.replaceChildren();
-  const visibleMovies = filterMovies(movies, currentFilter);
+  const visibleMovies = filterMovies(sortMovies(movies, currentSort), currentFilter);
   emptyState.hidden = visibleMovies.length > 0;
   filmCount.textContent = currentFilter === "all"
     ? `${movies.length} ${movies.length === 1 ? "film" : "films"}`
@@ -122,6 +124,12 @@ addForm.addEventListener("submit", (event) => {
 // Keep the selected filter for this page session and immediately refresh the list.
 watchFilter.addEventListener("change", () => {
   currentFilter = watchFilter.value;
+  renderMovies();
+});
+
+// Keep the selected sort for this page session and immediately refresh the list.
+filmSort.addEventListener("change", () => {
+  currentSort = filmSort.value;
   renderMovies();
 });
 
