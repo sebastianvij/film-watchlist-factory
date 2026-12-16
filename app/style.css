@@ -130,6 +130,34 @@ button {
   font-size: 0.875rem;
 }
 
+.filter-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 0;
+}
+
+.filter-control label {
+  color: #4b5567;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.filter-control select {
+  min-width: 150px;
+  padding: 8px 10px;
+  border: 1px solid #d8dce6;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.filter-control select:focus-visible {
+  border-color: #5967c9;
+  outline: 3px solid rgb(89 103 201 / 15%);
+}
+
 .movie-list {
   display: grid;
   gap: 10px;
