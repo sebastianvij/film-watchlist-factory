@@ -231,7 +231,7 @@ ${task.idea || '(none)'}
 - Do not edit .github/ or the runner/ folder, and do not change existing tests to make them pass.
 - Write tests for the new behaviour where practical (for example Node's built-in test runner: node --test) and run them. Tell me in the summary which tests exist and how to run them.
 - If the specification is unclear or information is missing, ask instead of guessing.
-- Do NOT run git add, git commit or any other git command that writes. The .git folder is read-only for you, and the runner commits your changes for you when you are done.
+- IMPORTANT: AGENTS.md describes a manual workflow (commit, push, gh pr create). Ignore those steps here. You are running under the factory runner: do NOT run git add, git commit, git push or gh. The .git folder is read-only for you; the runner commits and pushes your changes and n8n opens the pull request. Just implement, test, and finish with the RESULT block.
 
 ## How to finish
 End your final message with exactly ONE of these blocks, with RESULT on its own line:
