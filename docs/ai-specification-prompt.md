@@ -1,3 +1,7 @@
+# AI-trin: specifikations-prompt
+
+Dette dokument beskriver AI-trinnet i Workflow 01 (Specification Management): promptene, formålet, designvalgene, inputhåndteringen, et eksempel og ansvarsfordelingen mellem AI og menneske. Selve skabelonen ligger i [specification-template.md](specification-template.md).
+
 ## 1. Prompt
 
 Workflow 01 uses two OpenAI calls: one creates a first specification from a GitHub issue; the other revises that specification after human feedback. The prompts below are copied verbatim from the workflow. The leading `=` in each User prompt is part of the n8n expression field as stored in the workflow.
@@ -136,6 +140,12 @@ The prompt turns a rough GitHub issue into a structured specification that a cod
 
 These rules help limit scope and keep the AI’s output useful for human review; the human still checks whether the result reflects the request.
 
+### Relationship between the template and the prompts
+
+`specification-template.md` and the prompts are two separate copies of the same structure. The workflow does not read the template file; the seven section headings are hard-coded in both system prompts. If the template is changed, the prompts in the workflow must be changed by hand, and nothing detects if they drift apart.
+
+The two also differ slightly. The template lets a person omit sections that do not apply (for example the user story for a documentation task) and write `None specified` under Technical Constraints. The prompts always require all seven sections and do not mention `None specified`. In practice the AI output always has all seven sections, and a person adapts the specification during review.
+
 ## 4. Input Handling
 
 For a new idea, the workflow passes the GitHub issue title and description into the initial User prompt through the n8n expressions `{{ $json.title }}` and `{{ $json.body }}`.
@@ -146,7 +156,7 @@ When feedback exists, the workflow supplies the full existing specification and 
 
 ## 5. Example Output
 
-The following is the revised AI-generated specification from Issue #7, reproduced as it appeared in the issue:
+The following is the revised AI-generated specification from Issue #7, reproduced as it appeared in the issue. It is unedited AI output. Note that its Technical Constraints say the template should be plain text with no markdown beyond basic formatting, while the finished template (`specification-template.md`) is a markdown file; the AI guessed a format constraint that the issue did not require, and the human accepted it.
 
 ## Objective
 Develop a reusable software specification template that facilitates generating clear, structured, and consistent specifications for new tasks in the Software Factory. The template should be adaptable across various task types—including new features, bug fixes, and documentation tasks—and support human feedback and approval workflows while aligning with the existing structure used in previous Software Factory specifications.
@@ -202,3 +212,5 @@ None
 **The AI** drafts a structured specification from the issue, identifies assumptions and unresolved questions, and revises the specification according to explicit feedback while preserving unrelated requirements. It does not write implementation code or approve tasks.
 
 **The human user** supplies the initial issue and any clarifications or requested changes, reviews the AI-generated specification, answers open questions, and decides whether to approve the specification. The AI’s output is a proposal for that review, not an approval or a substitute for human judgment.
+
+**Known limitation:** the template says Open Questions should be answered before approval, but nothing in the workflows enforces it. The human applies the `Approved` label, and an issue can be approved with unresolved questions. This happened with Issue #20, which was approved with five open questions; the coding agent then implemented only the smallest interpretation and did not ask.
