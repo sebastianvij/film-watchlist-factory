@@ -1,0 +1,335 @@
+{
+  "name": "02 - Start Task",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "4c0c6151-87b2-4a2c-a03a-5caa78103997",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1568,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "repository",
+        "owner": {
+          "__rl": true,
+          "value": "sebastianvij",
+          "mode": "list",
+          "cachedResultName": "sebastianvij",
+          "cachedResultUrl": "https://github.com/sebastianvij"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "film-watchlist-factory",
+          "mode": "list",
+          "cachedResultName": "film-watchlist-factory",
+          "cachedResultUrl": "https://github.com/sebastianvij/film-watchlist-factory"
+        },
+        "returnAll": true,
+        "getRepositoryIssuesFilters": {
+          "labels": "Approved",
+          "state": "open"
+        }
+      },
+      "id": "96d71c5c-eb58-4833-91bd-e696f150f6cb",
+      "name": "Get Issues with label Approved",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        -1344,
+        96
+      ],
+      "webhookId": "c6596a85-6367-47a6-bc13-cb173665014b",
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "92fff603-2da0-4a83-8688-416795ac5e22",
+              "leftValue": "={{ $json.user.login }}",
+              "rightValue": "sebastianvij",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c2c63074-db7a-4e3c-9530-e0ad3d612d44",
+      "name": "Only my issues",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1120,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.comments_url }}?per_page=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "id": "0c454f70-f5cd-4bf9-a2ef-98f9068a79f2",
+      "name": "Fetch Issue Comments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -896,
+        96
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one task per Approved issue: the latest specification plus the discussion after it.\n// Comments from all issues arrive mixed together, so they are grouped by issue first.\nconst isSpec = (c) =>\n  !!c.body &&\n  c.body.includes('## Objective') &&\n  c.body.includes('## User Story') &&\n  c.body.includes('## Acceptance Criteria');\n\nconst issues = $('Only my issues').all().map((i) => i.json);\n\nconst byIssue = {};\nfor (const item of $input.all()) {\n  const c = item.json;\n  if (!c || !c.issue_url) continue;\n  (byIssue[c.issue_url] = byIssue[c.issue_url] || []).push(c);\n}\n\nconst out = [];\nfor (const issue of issues) {\n  const comments = (byIssue[issue.url] || [])\n    .slice()\n    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));\n  const spec = comments.filter(isSpec).pop();\n  if (!spec) continue; // no specification yet: nothing to build\n\n  const specTime = new Date(spec.created_at);\n  const discussion = comments\n    .filter((c) => new Date(c.created_at) > specTime && !isSpec(c))\n    .map((c) => ({\n      from: c.body.includes('<!-- factory:question -->')\n        ? 'Codex (earlier question)'\n        : c.body.includes('<!-- factory:stuck -->')\n          ? 'Factory (earlier failure)'\n          : 'Human',\n      body: c.body.replace(/<!--[\\s\\S]*?-->/g, '').trim(),\n    }))\n    .filter((d) => d.body);\n\n  out.push({\n    json: {\n      issue_number: issue.number,\n      title: issue.title,\n      idea: issue.body || '',\n      specification: spec.body,\n      discussion,\n    },\n  });\n}\nreturn out;"
+      },
+      "id": "ae952536-a595-4178-bbb5-298aea1bbfea",
+      "name": "Build Task Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -672,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8765/task",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ issue_number: $json.issue_number, title: $json.title, idea: $json.idea, specification: $json.specification, discussion: $json.discussion }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "e24ab9b2-c59d-4fe3-8fbe-d5d543de77cd",
+      "name": "Send Task to Runner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -448,
+        96
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5lHzUxycSEOdtViM",
+          "name": "Runner Token"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "44211616-7701-47bb-8a57-e2f699d285ba",
+              "leftValue": "={{ $json.statusCode < 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8b3bc109-2c9d-4373-8f41-955b92543cbb",
+      "name": "Accepted by runner?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "sebastianvij",
+          "mode": "list",
+          "cachedResultName": "sebastianvij",
+          "cachedResultUrl": "https://github.com/sebastianvij"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "film-watchlist-factory",
+          "mode": "list",
+          "cachedResultName": "film-watchlist-factory",
+          "cachedResultUrl": "https://github.com/sebastianvij/film-watchlist-factory"
+        },
+        "issueNumber": "={{ $('Build Task Payload').item.json.issue_number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Building"
+            }
+          ]
+        }
+      },
+      "id": "8334d2e3-c8ba-4ef5-a3ef-df191845d9b5",
+      "name": "Update label to Building",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ce21dec0-c002-4c9d-b1ae-e029622b4679",
+      "credentials": {
+        "githubApi": {
+          "id": "ymbbd9RWnCOaGoHX",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Issues with label Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Issues with label Approved": {
+      "main": [
+        [
+          {
+            "node": "Only my issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only my issues": {
+      "main": [
+        [
+          {
+            "node": "Fetch Issue Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Issue Comments": {
+      "main": [
+        [
+          {
+            "node": "Build Task Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Task Payload": {
+      "main": [
+        [
+          {
+            "node": "Send Task to Runner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Task to Runner": {
+      "main": [
+        [
+          {
+            "node": "Accepted by runner?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted by runner?": {
+      "main": [
+        [
+          {
+            "node": "Update label to Building",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "094fb6a2-fd13-4b49-8cbe-22fd1f91d097",
+  "meta": {
+    "instanceId": "3a84bd6eba18baefa5ae98d326e2e9cca36d10a8f4ab24604a8e34f0487fae38"
+  },
+  "nodeGroups": [],
+  "id": "srK3BNjhtY4UChnP",
+  "tags": []
+}
