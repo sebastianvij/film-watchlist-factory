@@ -64,14 +64,14 @@ flowchart LR
  
 | Issue → PR | Opgave | Resultat |
 |---|---|---|
-| #1 → #2 | Vurderingsfunktion (Basic A) | **Fejlet:** flettet, men PR'en tilføjede én linje i en ny fil. Ingen implementering og ingen tests |
+| #1 → #2 | Vurderingsfunktion (Basic A) | **Fejlet:** merged, men PR'en tilføjede én linje i en ny fil. Ingen implementering og ingen tests |
 | #3 → #4 | Grundlæggende Film Watchlist (Basic A) | Lykkedes |
 | #5-#13 → #6-#14 | Dokumentation af fabrikken (Basic A) | Lykkedes (5 opgaver) |
 | #15 → #17 | Stjernevurdering 1-5 (Basic B) | Lykkedes efter to kørsler. Første kørsel blev `Stuck` pga. en fejl i min prompt |
 | #18 → #19 | Filter alle/set/ikke set (Basic B) | Lykkedes efter to kørsler. Første kørsel frøs runnerens testkørsel. Anden: 152 s, 6 tests bestået af runneren |
 | #20 → #21 | Sortér listen (Basic B) | Lykkedes første gang, 8 tests bestået af runneren. Codex spurgte ikke trods fem åbne spørgsmål |
  
-**Hvad fungerede:** Kæden fra idé til flettet PR kører uden manuel start af agenten. Den fik rigtige implementeringer med tests i alle tre Basic B-opgaver, mens Issue #1 under Basic A ikke fik nogen. Runnerens tjek betyder, at PR'en nu viser, hvad der faktisk blev kørt, og ikke kun agentens påstand. Havde Issue #1 kørt i Basic B, ville PR'en have sagt "No automated tests were run", og jeg ville have set fejlen før merge.
+**Hvad fungerede:** Kæden fra idé til merged PR kører uden manuel start af agenten. Den fik rigtige implementeringer med tests i alle tre Basic B-opgaver, mens Issue #1 under Basic A ikke fik nogen. Runnerens tjek betyder, at PR'en nu viser, hvad der faktisk blev kørt, og ikke kun agentens påstand. Havde Issue #1 kørt i Basic B, ville PR'en have sagt "No automated tests were run", og jeg ville have set fejlen før merge.
  
 **Hvor det stoppede, og hvor jeg greb ind:** Alle fejl var i opsætningen omkring agenten, ikke i agentens kode:
  
