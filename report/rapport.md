@@ -86,7 +86,7 @@ flowchart LR
  
 **Metrik:** I tre Basic B-opgaver kørte én rent igennem første gang, og to blev `Stuck` af ovenstående grunde. Agentens egne spørgsmål: 0. `Waiting for you`-flowet er kun testet mod den falske agent i selftesten og n8n-delen med mock-data, ikke med Codex og rigtige issues. Spurgte Codex, ville flowet virke, men jeg har ikke set det ske. Issue #20 viser årsagen: intet i fabrikken forhindrer, at en specifikation med ubesvarede Open Questions bliver godkendt, og Codex valgte den mindste tolkning (Title A-Z) i stedet for at spørge, selvom prompten siger "ask instead of guessing".
  
-**Kendte svagheder i workflowene:** Feedback-detektionen i workflow 01 er kun testet med ét issue ad gangen. Der er ingen fejlhåndtering, hvis OpenAI-kaldet fejler. Enhver kommentar efter specifikationen tæller som feedback. Workflow 03 sætter kun `Done` for flettede PR'er.
+**Kendte svagheder i workflowene:** Feedback-detektionen i workflow 01 er kun testet med ét issue ad gangen. Der er ingen fejlhåndtering, hvis OpenAI-kaldet fejler. Enhver kommentar efter specifikationen tæller som feedback. Workflow 03 sætter kun `Done` for merged PR'er.
  
 ## 6. Sikkerhed og tilladelser
  
